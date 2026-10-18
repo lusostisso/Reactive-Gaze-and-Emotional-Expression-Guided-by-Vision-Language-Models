@@ -1,6 +1,7 @@
 using System;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using Voxus.Random;
 
 public enum VLMEmotion
 {
@@ -72,7 +73,7 @@ public class VLMController : AttentionController
         public string Diagnostic;
     }
 
-    public const float FixationDurationSeconds = 5f;
+    private const float MinFixationSeconds = 0.2f;
     private const string EmotionLayerName = "Emotion";
     private const float EmotionBlendSeconds = 0.2f;
     private const string NumberJson = @"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?";
@@ -110,7 +111,15 @@ public class VLMController : AttentionController
     [Min(0.1f)]
     public float restDistance = 10f;
 
-    public float fixationTime => FixationDurationSeconds;
+    [Header("Fixation time")]
+    [Tooltip("Tempo de observação sorteado a cada alvo (Gaussiana, como o focusTimeMean do DDMAttentionController). Vale ao reativar o componente.")]
+    [SerializeField, Min(0.2f)]
+    private float focusTimeMean = 5f;
+    [Tooltip("Desvio padrão do tempo de observação. 0 mantém o tempo fixo na média.")]
+    [SerializeField, Min(0f)]
+    private float focusTimeStd = 0.9988f;
+
+    public float fixationTime => currentFixationTime;
 
     [Header("Debug")]
     public bool drawDebug;
@@ -156,6 +165,8 @@ public class VLMController : AttentionController
     private Collider trackedSurfaceCollider;
     private GameObject surfaceAnchor;
     private double fixationEndsAt;
+    private RandomGaussian fixationTimeDistribution;
+    private float currentFixationTime = MinFixationSeconds;
     private PendingFixation pendingFixation;
     private bool hasDebugRay;
     private Ray debugRay;
@@ -171,6 +182,9 @@ public class VLMController : AttentionController
                 throw new InvalidOperationException("Atribua o VisionStreamer e a câmera de captura.");
             if (agentRoot == null) agentRoot = transform;
             ResolveFaceAnimator();
+            fixationTimeDistribution = new RandomGaussian(
+                IsFinite(focusTimeStd) ? Mathf.Max(0f, focusTimeStd) : 0f,
+                SafeDuration(focusTimeMean, 5f, MinFixationSeconds));
             Camera source = visionStreamer.visionCamera;
             if (snapshotCamera == source || (snapshotCamera != null && snapshotCamera.transform == agentRoot))
                 throw new InvalidOperationException("A câmera de snapshot deve ser separada da câmera viva e do corpo.");
@@ -468,6 +482,12 @@ public class VLMController : AttentionController
         }
     }
 
+    private float SampleFixationTime()
+    {
+        float sample = Mathf.Abs(fixationTimeDistribution.Get());
+        return IsFinite(sample) ? Mathf.Max(MinFixationSeconds, sample) : SafeDuration(focusTimeMean, 5f, MinFixationSeconds);
+    }
+
     private void BeginFixation(PendingFixation selection)
     {
         ReleaseTarget();
@@ -513,8 +533,9 @@ public class VLMController : AttentionController
             }
             SetEmotion(selection.Emotion);
             state = CycleState.Fixating;
-            fixationEndsAt = Time.timeAsDouble + FixationDurationSeconds;
-            lastDiagnostic = "Alvo: " + trackedRoot.name;
+            currentFixationTime = SampleFixationTime();
+            fixationEndsAt = Time.timeAsDouble + currentFixationTime;
+            lastDiagnostic = "Alvo: " + trackedRoot.name + $" ({currentFixationTime:0.0}s)";
             RefreshTrackedTarget();
             LogResponse(selection.RequestId, selection.Emotion, selection.CellX, selection.CellY);
         }
@@ -605,7 +626,7 @@ public class VLMController : AttentionController
         if (state != CycleState.Fixating) return;
         if (Time.timeAsDouble >= fixationEndsAt)
         {
-            ReturnToForward("Fixação de cinco segundos concluída.");
+            ReturnToForward("Fixação concluída.");
             return;
         }
         bool valid = trackedRoot != null && trackedRoot.activeInHierarchy;
@@ -641,7 +662,7 @@ public class VLMController : AttentionController
     public override float GetCurrentFixationTime()
     {
         if (!isActiveAndEnabled || currentFocus == null || currentFocus.gameObject == null) return 0;
-        return state == CycleState.Fixating || state == CycleState.Recentering ? FixationDurationSeconds : 0;
+        return state == CycleState.Fixating || state == CycleState.Recentering ? currentFixationTime : 0;
     }
 
     private void LogResponse(long id, VLMEmotion receivedEmotion, int x, int y)
