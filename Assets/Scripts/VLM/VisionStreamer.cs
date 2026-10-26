@@ -12,14 +12,16 @@ public class VisionStreamer : MonoBehaviour
 
     public Camera visionCamera;
     [Min(1)]
-    public int imageWidth = 512;
+    public int imageWidth = 1024;
     [Min(1)]
-    public int imageHeight = 512;
+    public int imageHeight = 1024;
     public string serverAddress = "tcp://localhost:5555";
     public string currentObjective = "navigate safely down the street";
     public RawImage telaDeDebug;
+    [Tooltip("Opcional: textura de outra câmera (ex: a que gira com a cabeça) para o quadrado de debug mostrar, independente da câmera de captura.")]
+    public RenderTexture debugTexture;
     [Range(1, 100)]
-    public int jpegQuality = 75;
+    public int jpegQuality = 90;
     [Min(0.1f)]
     public float captureTimeoutSeconds = 5f;
 
@@ -66,7 +68,7 @@ public class VisionStreamer : MonoBehaviour
             if (configuredDebugImage != null)
             {
                 previousDebugTexture = configuredDebugImage.texture;
-                configuredDebugImage.texture = renderTexture;
+                configuredDebugImage.texture = debugTexture != null ? debugTexture : renderTexture;
             }
 
             requester = new VisionRequester();
@@ -279,7 +281,7 @@ public class VisionStreamer : MonoBehaviour
             configuredCamera.targetTexture = previousTarget;
             configuredCamera.aspect = previousAspect;
         }
-        if (configuredDebugImage != null && configuredDebugImage.texture == renderTexture)
+        if (configuredDebugImage != null && configuredDebugImage.texture == (debugTexture != null ? (Texture)debugTexture : renderTexture))
             configuredDebugImage.texture = previousDebugTexture;
         if (texture2D != null) Destroy(texture2D);
         if (renderTexture != null)

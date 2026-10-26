@@ -1,18 +1,16 @@
 using System;
 using System.Text.RegularExpressions;
+using TMPro;
 using UnityEngine;
 using Voxus.Random;
 
 public enum VLMEmotion
 {
-    NEUTRAL,
-    JOY,
-    SADNESS,
-    FEAR,
-    ANGER,
-    SURPRISE,
-    DISGUST,
-    CURIOSITY
+    Ordinary,
+    Happy,
+    Sad,
+    Scary,
+    Interesting
 }
 
 [DisallowMultipleComponent]
@@ -71,6 +69,7 @@ public class VLMController : AttentionController
         public int CellY = -1;
         public int VisualLayers;
         public string Diagnostic;
+        public string Label;
     }
 
     private const float MinFixationSeconds = 0.2f;
@@ -81,10 +80,20 @@ public class VLMController : AttentionController
     private const string YField = @"""y""\s*:\s*" + NumberJson;
     private const string PositionJson = @"\{\s*(?:" + XField + @"\s*,\s*" + YField + "|" + YField + @"\s*,\s*" + XField + @")\s*\}";
     private const string PositionField = @"""position""\s*:\s*" + PositionJson;
-    private const string EmotionField = @"""emotion""\s*:\s*""(?:JOY|SADNESS|FEAR|ANGER|SURPRISE|DISGUST|CURIOSITY|NEUTRAL)""";
+    private const string EmotionField = @"""emotion""\s*:\s*""(?:happy|sad|scary|interesting|ordinary)""";
+    private const string LabelField = @"""label""\s*:\s*(?:null|""(?:[^""\\]|\\.)*"")";
     private static readonly Regex ResponseShape = new Regex(
-        @"\A\s*\{\s*(?:" + PositionField + @"\s*,\s*" + EmotionField + "|" + EmotionField + @"\s*,\s*" + PositionField + @")\s*\}\s*\z",
+        @"\A\s*\{\s*(?:"
+            + PositionField + @"\s*,\s*" + EmotionField + @"\s*,\s*" + LabelField + "|"
+            + PositionField + @"\s*,\s*" + LabelField + @"\s*,\s*" + EmotionField + "|"
+            + EmotionField + @"\s*,\s*" + PositionField + @"\s*,\s*" + LabelField + "|"
+            + EmotionField + @"\s*,\s*" + LabelField + @"\s*,\s*" + PositionField + "|"
+            + LabelField + @"\s*,\s*" + PositionField + @"\s*,\s*" + EmotionField + "|"
+            + LabelField + @"\s*,\s*" + EmotionField + @"\s*,\s*" + PositionField
+            + @")\s*\}\s*\z",
         RegexOptions.CultureInvariant);
+    // Extração do valor de 'label' independente da validação de forma acima.
+    private static readonly Regex LabelValue = new Regex(@"""label""\s*:\s*(?:null|""((?:[^""\\]|\\.)*)"")", RegexOptions.CultureInvariant);
 
     [Header("Vision")]
     public VisionStreamer visionStreamer;
@@ -99,6 +108,11 @@ public class VLMController : AttentionController
     [SerializeField]
     private Animator faceAnimator;
 
+    [Header("Debug banner")]
+    [Tooltip("Texto opcional (TMP) que mostra emoção + descrição do alvo enquanto ela o fixa. Útil para gravar vídeo.")]
+    [SerializeField]
+    private TMP_Text fixationBanner;
+
     [Header("Scene targets")]
     public LayerMask scanLayerMask = Physics.DefaultRaycastLayers & ~((1 << 3) | (1 << 5));
     public LayerMask groundLayers = 1 << 6;
@@ -110,14 +124,17 @@ public class VLMController : AttentionController
     [Header("Forward gaze")]
     [Min(0.1f)]
     public float restDistance = 10f;
+    [Tooltip("Ângulo máximo, a partir da frente do corpo, em que ela ainda olha o alvo. 90 = linha do corpo. Não passe do alcance do FaceController (pescoço + olhos).")]
+    [Range(90f, 180f)]
+    public float maxGazeAngle = 97f;
 
     [Header("Fixation time")]
-    [Tooltip("Tempo de observação sorteado a cada alvo (Gaussiana, como o focusTimeMean do DDMAttentionController). Vale ao reativar o componente.")]
+    [Tooltip("Duração sorteada a cada alvo e informada ao FaceController (decide quando mover a cabeça). O foco em si só muda quando chega a próxima resposta. Vale ao reativar o componente.")]
     [SerializeField, Min(0.2f)]
-    private float focusTimeMean = 5f;
+    private float focusTimeMean = 4f;
     [Tooltip("Desvio padrão do tempo de observação. 0 mantém o tempo fixo na média.")]
     [SerializeField, Min(0f)]
-    private float focusTimeStd = 0.9988f;
+    private float focusTimeStd = 1f;
 
     public float fixationTime => currentFixationTime;
 
@@ -126,7 +143,7 @@ public class VLMController : AttentionController
     [SerializeField]
     private Vector2 fixationPoint = new Vector2(0.5f, 0.5f);
     [SerializeField]
-    private VLMEmotion emotion = VLMEmotion.NEUTRAL;
+    private VLMEmotion emotion = VLMEmotion.Ordinary;
     [SerializeField]
     private CycleState state = CycleState.Disabled;
     [SerializeField]
@@ -164,10 +181,8 @@ public class VLMController : AttentionController
     private Collider[] trackedColliders;
     private Collider trackedSurfaceCollider;
     private GameObject surfaceAnchor;
-    private double fixationEndsAt;
     private RandomGaussian fixationTimeDistribution;
     private float currentFixationTime = MinFixationSeconds;
-    private PendingFixation pendingFixation;
     private bool hasDebugRay;
     private Ray debugRay;
     private float debugRayDistance;
@@ -184,7 +199,7 @@ public class VLMController : AttentionController
             ResolveFaceAnimator();
             fixationTimeDistribution = new RandomGaussian(
                 IsFinite(focusTimeStd) ? Mathf.Max(0f, focusTimeStd) : 0f,
-                SafeDuration(focusTimeMean, 5f, MinFixationSeconds));
+                SafeDuration(focusTimeMean, 4f, MinFixationSeconds));
             Camera source = visionStreamer.visionCamera;
             if (snapshotCamera == source || (snapshotCamera != null && snapshotCamera.transform == agentRoot))
                 throw new InvalidOperationException("A câmera de snapshot deve ser separada da câmera viva e do corpo.");
@@ -234,13 +249,17 @@ public class VLMController : AttentionController
         faceAnimator.SetLayerWeight(emotionLayer, 1f);
     }
 
-    // Prova de conceito: só há clipes para Happy e Surprise; as demais emoções usam Surprise.
+    // Cada emoção vira um state do layer Emotion: happy=Happy, sad=Sadness, scary=Fear, interesting=Surprise, ordinary=Neutral.
     private void SetEmotion(VLMEmotion value)
     {
         if (emotion == value) return;
         emotion = value;
         if (faceAnimator == null || emotionLayer < 0 || !faceAnimator.isActiveAndEnabled) return;
-        string stateName = value == VLMEmotion.NEUTRAL ? "Neutral" : value == VLMEmotion.JOY ? "Happy" : "Surprise";
+        string stateName = value == VLMEmotion.Happy ? "Happy"
+            : value == VLMEmotion.Sad ? "Sadness"
+            : value == VLMEmotion.Scary ? "Fear"
+            : value == VLMEmotion.Interesting ? "Surprise"
+            : "Neutral";
         int stateHash = Animator.StringToHash(stateName);
         if (faceAnimator.HasState(emotionLayer, stateHash))
             faceAnimator.CrossFadeInFixedTime(stateHash, EmotionBlendSeconds, emotionLayer);
@@ -264,8 +283,9 @@ public class VLMController : AttentionController
     {
         Transform body = bodyReference != null ? bodyReference : agentRoot != null ? agentRoot : transform;
         Vector3 forward = Vector3.ProjectOnPlane(body.forward, Vector3.up);
+        Vector3 offset = Vector3.ProjectOnPlane(point - body.position, Vector3.up);
         return IsFinite(point) && IsFinite(forward) && forward.sqrMagnitude > 0.000001f
-            && Vector3.Dot(point - body.position, forward) > 0;
+            && offset.sqrMagnitude > 0.000001f && Vector3.Angle(forward, offset) <= maxGazeAngle;
     }
 
     private void ReturnToForward(string diagnostic)
@@ -286,7 +306,6 @@ public class VLMController : AttentionController
             if (subscribedStreamer != null && requestId != 0) subscribedStreamer.CancelRequest(requestId);
             requestId = 0;
             networkState = RequestState.Idle;
-            pendingFixation = null;
             InvalidateSnapshot();
             Fail("VisionStreamer ou câmera removidos.");
             return;
@@ -305,12 +324,6 @@ public class VLMController : AttentionController
             Fail(subscribedStreamer.LastError ?? "Pedido descartado após desativação do VisionStreamer.");
         }
 
-        if (state != CycleState.Fixating && pendingFixation != null)
-        {
-            PendingFixation next = pendingFixation;
-            pendingFixation = null;
-            BeginFixation(next);
-        }
         if (state == CycleState.Recentering) UpdateRestFocus(subscribedStreamer.visionCamera);
 
         if (requestId == 0 && subscribedStreamer.IsReady && !subscribedStreamer.IsBusy)
@@ -332,10 +345,10 @@ public class VLMController : AttentionController
         bool valid = result.Status == VisionRequestStatus.Response && TryResolveResponse(result, out selection, out error);
         if (valid)
         {
-            // O transporte continua; a fixação ativa completa seus cinco segundos.
-            pendingFixation = selection;
+            // O foco só muda quando a próxima resposta chega: para o alvo escolhido ou para frente.
+            BeginFixation(selection);
             if (drawDebug)
-                Debug.Log($"[VLMController] Resposta {result.RequestId}: ponto={selection.Point}, emoção={selection.Emotion}; próximo frame liberado.", this);
+                Debug.Log($"[VLMController] Resposta {result.RequestId} aplicada: ponto={selection.Point}, emoção={selection.Emotion}.", this);
         }
         else
         {
@@ -446,7 +459,7 @@ public class VLMController : AttentionController
             ResponsePayload payload = JsonUtility.FromJson<ResponsePayload>(result.Json);
             if (payload == null || payload.position == null || !IsFinite(payload.position.x) || !IsFinite(payload.position.y)
                 || payload.position.x < 0 || payload.position.x > 1 || payload.position.y < 0 || payload.position.y > 1
-                || !Enum.TryParse(payload.emotion, out VLMEmotion receivedEmotion) || !Enum.IsDefined(typeof(VLMEmotion), receivedEmotion))
+                || !Enum.TryParse(payload.emotion, true, out VLMEmotion receivedEmotion) || !Enum.IsDefined(typeof(VLMEmotion), receivedEmotion))
                 throw new FormatException("Coordenadas ou emoção inválidas.");
             if (!hasSnapshot || snapshotRequestId != result.RequestId)
                 throw new InvalidOperationException("A resposta não corresponde ao snapshot disponível.");
@@ -459,12 +472,13 @@ public class VLMController : AttentionController
                 Emotion = receivedEmotion,
                 HistoricalRay = snapshotCamera.ViewportPointToRay(new Vector3(point.x, point.y, 0)),
                 FarClipPlane = snapshotCamera.farClipPlane,
-                VisualLayers = capturedVisualLayers
+                VisualLayers = capturedVisualLayers,
+                Label = ExtractLabel(result.Json)
             };
 
-            if (receivedEmotion == VLMEmotion.NEUTRAL && payload.position.x == 0.5 && payload.position.y == 0.5)
+            if (receivedEmotion == VLMEmotion.Ordinary && payload.position.x == 0.5 && payload.position.y == 0.5)
             {
-                selection.Diagnostic = "Sem alvo: centro + NEUTRAL.";
+                selection.Diagnostic = "Sem alvo: centro + ordinary.";
                 return true;
             }
 
@@ -482,10 +496,17 @@ public class VLMController : AttentionController
         }
     }
 
+    private static string ExtractLabel(string json)
+    {
+        Match match = LabelValue.Match(json);
+        if (!match.Success || !match.Groups[1].Success) return null;
+        return match.Groups[1].Value.Replace("\\\"", "\"").Replace("\\\\", "\\");
+    }
+
     private float SampleFixationTime()
     {
         float sample = Mathf.Abs(fixationTimeDistribution.Get());
-        return IsFinite(sample) ? Mathf.Max(MinFixationSeconds, sample) : SafeDuration(focusTimeMean, 5f, MinFixationSeconds);
+        return IsFinite(sample) ? Mathf.Max(MinFixationSeconds, sample) : SafeDuration(focusTimeMean, 4f, MinFixationSeconds);
     }
 
     private void BeginFixation(PendingFixation selection)
@@ -534,9 +555,10 @@ public class VLMController : AttentionController
             SetEmotion(selection.Emotion);
             state = CycleState.Fixating;
             currentFixationTime = SampleFixationTime();
-            fixationEndsAt = Time.timeAsDouble + currentFixationTime;
             lastDiagnostic = "Alvo: " + trackedRoot.name + $" ({currentFixationTime:0.0}s)";
+            // Se o alvo já estiver fora do alcance, RefreshTrackedTarget solta o alvo e o banner não deve aparecer.
             RefreshTrackedTarget();
+            if (state == CycleState.Fixating) UpdateFixationBanner(selection.Emotion, selection.Label);
             LogResponse(selection.RequestId, selection.Emotion, selection.CellX, selection.CellY);
         }
         catch (Exception exception)
@@ -624,11 +646,6 @@ public class VLMController : AttentionController
     private void RefreshTrackedTarget()
     {
         if (state != CycleState.Fixating) return;
-        if (Time.timeAsDouble >= fixationEndsAt)
-        {
-            ReturnToForward("Fixação concluída.");
-            return;
-        }
         bool valid = trackedRoot != null && trackedRoot.activeInHierarchy;
         if (valid && surfaceAnchor != null)
             valid = trackedSurfaceCollider != null && trackedSurfaceCollider.enabled
@@ -688,8 +705,8 @@ public class VLMController : AttentionController
     private void ReleaseTarget()
     {
         currentFocus = noFocus;
-        SetEmotion(VLMEmotion.NEUTRAL);
-        fixationEndsAt = 0;
+        SetEmotion(VLMEmotion.Ordinary);
+        HideFixationBanner();
         trackedVisualLayers = 0;
         trackedRoot = null;
         trackedRenderers = null;
@@ -697,6 +714,20 @@ public class VLMController : AttentionController
         trackedSurfaceCollider = null;
         if (surfaceAnchor != null) Destroy(surfaceAnchor);
         surfaceAnchor = null;
+    }
+
+    private void UpdateFixationBanner(VLMEmotion value, string label)
+    {
+        if (fixationBanner == null) return;
+        fixationBanner.text = string.IsNullOrWhiteSpace(label) ? value.ToString() : $"{value}: {label}";
+        fixationBanner.gameObject.SetActive(true);
+    }
+
+    private void HideFixationBanner()
+    {
+        if (fixationBanner == null) return;
+        fixationBanner.text = string.Empty;
+        fixationBanner.gameObject.SetActive(false);
     }
 
     private void ClearGrid()
@@ -722,7 +753,6 @@ public class VLMController : AttentionController
         subscribedStreamer = null;
         requestId = 0;
         networkState = RequestState.Idle;
-        pendingFixation = null;
         ReleaseTarget();
         InvalidateSnapshot();
         fixationPoint = new Vector2(0.5f, 0.5f);
