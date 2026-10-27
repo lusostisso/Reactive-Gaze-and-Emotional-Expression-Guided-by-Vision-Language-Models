@@ -26,6 +26,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.07005134, y: -0.000055789948, z: -1.5470504e-10}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 496812}
   - {fileID: 480726}
@@ -59,6 +60,7 @@ Transform:
   m_LocalRotation: {x: -0.40672758, y: -0.56192, z: 0.3101432, w: 0.6500998}
   m_LocalPosition: {x: -0.04127109, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1.0000001, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 484964}
   m_Father: {fileID: 496812}
@@ -90,6 +92,7 @@ Transform:
   m_LocalRotation: {x: -0.49531022, y: 0.49530953, z: -0.5046462, w: 0.5046469}
   m_LocalPosition: {x: -0.13979693, y: -0.00000019998109, z: -0.0026108073}
   m_LocalScale: {x: 1, y: 0.9999999, z: 0.99999994}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 423036}
   m_RootOrder: 0
@@ -121,6 +124,7 @@ Transform:
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0.00002254486}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 426716}
   m_RootOrder: 4
@@ -136,9 +140,12 @@ SkinnedMeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -150,6 +157,7 @@ SkinnedMeshRenderer:
   m_ProbeAnchor: {fileID: 0}
   m_LightProbeVolumeOverride: {fileID: 0}
   m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
   m_PreserveUVs: 0
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
@@ -224,6 +232,7 @@ Transform:
   m_LocalRotation: {x: -0.0000020804764, y: 0.0000006936761, z: -0.00039815909, w: 0.99999994}
   m_LocalPosition: {x: -0.047403112, y: -0.000055770874, z: 0.00000006581597}
   m_LocalScale: {x: 0.9999999, y: 0.9999999, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 418454}
   m_Father: {fileID: 409598}
@@ -255,6 +264,7 @@ Transform:
   m_LocalRotation: {x: 0.24776216, y: -0.060148027, z: 0.51132184, w: 0.82069856}
   m_LocalPosition: {x: -0.027346916, y: -0.028848056, z: -0.022656102}
   m_LocalScale: {x: 1.0000001, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 449358}
   m_RootOrder: 1
@@ -285,6 +295,7 @@ Transform:
   m_LocalRotation: {x: -0.24776223, y: 0.060145196, z: 0.51132214, w: 0.82069856}
   m_LocalPosition: {x: -0.027346916, y: -0.02884818, z: 0.022655942}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 449358}
   m_RootOrder: 0
@@ -315,6 +326,7 @@ Transform:
   m_LocalRotation: {x: 0.40672758, y: 0.56192, z: 0.3101432, w: 0.6500998}
   m_LocalPosition: {x: -0.041271083, y: -0.000000009536743, z: -0.000000009536743}
   m_LocalScale: {x: 1, y: 1.0000001, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 409990}
   m_Father: {fileID: 423954}
@@ -346,6 +358,7 @@ Transform:
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 423036}
   m_Father: {fileID: 426716}
@@ -377,6 +390,7 @@ Transform:
   m_LocalRotation: {x: 0.000000020224121, y: -0.000000013827484, z: -0.68336385, w: 0.730078}
   m_LocalPosition: {x: -0.017173242, y: 0.047256768, z: 0}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 493428}
   m_RootOrder: 0
@@ -407,6 +421,7 @@ Transform:
   m_LocalRotation: {x: 0.000000004349744, y: 0.0000000060490395, z: 0.81188834, w: 0.5838128}
   m_LocalPosition: {x: -0.08939605, y: -0.0000000047683715, z: 0}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 493428}
   m_Father: {fileID: 419544}
@@ -438,6 +453,7 @@ Transform:
   m_LocalRotation: {x: 0.9526061, y: -0.29065517, z: -0.043651287, w: -0.07845909}
   m_LocalPosition: {x: 0.000000028610229, y: 0.000000047683713, z: 0.03866352}
   m_LocalScale: {x: 0.99999994, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 421332}
   m_Father: {fileID: 409598}
@@ -469,6 +485,7 @@ Transform:
   m_LocalRotation: {x: 5.480477e-14, y: -0.0000006586899, z: 0.23748553, w: 0.9713911}
   m_LocalPosition: {x: -0.07003049, y: -0.00004009247, z: -1.112312e-10}
   m_LocalScale: {x: 1.0000001, y: 1.0000001, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 493476}
   m_Father: {fileID: 418454}
@@ -500,6 +517,7 @@ Transform:
   m_LocalRotation: {x: -1.3062908e-14, y: -0.00000021828838, z: 0.0787022, w: 0.9968982}
   m_LocalPosition: {x: -0.056757316, y: -0.000047426223, z: -1.315766e-10}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 449358}
   m_Father: {fileID: 480726}
@@ -531,6 +549,7 @@ Transform:
   m_LocalRotation: {x: 3.1298738e-11, y: -0.000000002082266, z: 0.46060574, w: 0.8876049}
   m_LocalPosition: {x: -0.0731258, y: 0.0000000047683715, z: 0}
   m_LocalScale: {x: 0.99999976, y: 0.99999994, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 411502}
   m_Father: {fileID: 434144}
@@ -562,6 +581,7 @@ Transform:
   m_LocalRotation: {x: 0.49530983, y: -0.49530992, z: 0.50464576, w: 0.5046473}
   m_LocalPosition: {x: -0, y: 0.11502843, z: 0.139}
   m_LocalScale: {x: 1, y: 1, z: 1.0000001}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 461176}
   - {fileID: 409598}
@@ -594,6 +614,7 @@ Transform:
   m_LocalRotation: {x: -0.6190663, y: -0.37257096, z: 0.35405433, w: 0.5937957}
   m_LocalPosition: {x: -0.079277284, y: 0, z: 0}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 484964}
   m_RootOrder: 0
@@ -624,6 +645,7 @@ Transform:
   m_LocalRotation: {x: 0.70531106, y: -0.0503616, z: -0.70527077, w: 0.050923236}
   m_LocalPosition: {x: -0.08382285, y: -0.012889786, z: 0.0034564426}
   m_LocalScale: {x: 0.99999994, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 434144}
   m_Father: {fileID: 418454}
@@ -655,6 +677,7 @@ Transform:
   m_LocalRotation: {x: 0.03180694, y: 0.032261882, z: 0.04523973, w: 0.99794835}
   m_LocalPosition: {x: -0.10467812, y: -0.000000019073486, z: 0.0000000047683715}
   m_LocalScale: {x: 1, y: 1.0000001, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 433994}
   m_Father: {fileID: 421332}
@@ -686,6 +709,7 @@ Transform:
   m_LocalRotation: {x: -8.892437e-10, y: 0.000000003735559, z: 0.46060568, w: 0.8876049}
   m_LocalPosition: {x: -0.0731258, y: 0.000000009536743, z: -0.0000000047683715}
   m_LocalScale: {x: 0.9999998, y: 1, z: 0.99999994}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 495346}
   m_Father: {fileID: 457496}
@@ -718,6 +742,7 @@ Transform:
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0.00002254486}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 426716}
   m_RootOrder: 2
@@ -733,9 +758,12 @@ SkinnedMeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -748,6 +776,7 @@ SkinnedMeshRenderer:
   m_ProbeAnchor: {fileID: 0}
   m_LightProbeVolumeOverride: {fileID: 0}
   m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
   m_PreserveUVs: 0
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
@@ -822,6 +851,7 @@ Transform:
   m_LocalRotation: {x: 0.952606, y: -0.29065502, z: 0.04365028, w: 0.07846083}
   m_LocalPosition: {x: -0.000000057220458, y: -0.000000057220458, z: -0.038663518}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 432590}
   m_Father: {fileID: 409598}
@@ -853,6 +883,7 @@ Transform:
   m_LocalRotation: {x: 0.61906624, y: 0.37257102, z: 0.3540544, w: 0.59379566}
   m_LocalPosition: {x: -0.07927729, y: 0.000000019073486, z: 0.0000000047683715}
   m_LocalScale: {x: 1, y: 0.99999994, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 409990}
   m_RootOrder: 0
@@ -883,6 +914,7 @@ Transform:
   m_LocalRotation: {x: -0.000000013946813, y: 0.000000023259604, z: -0.6833638, w: 0.73007804}
   m_LocalPosition: {x: -0.017173242, y: 0.047256775, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 0.99999994}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 473628}
   m_RootOrder: 0
@@ -913,6 +945,7 @@ Transform:
   m_LocalRotation: {x: -0.031806886, y: -0.032261956, z: 0.045239672, w: 0.99794835}
   m_LocalPosition: {x: -0.10467813, y: 0.000000009536743, z: 0.0000000047683715}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 466238}
   m_Father: {fileID: 432590}
@@ -944,6 +977,7 @@ Transform:
   m_LocalRotation: {x: -2.1157445e-13, y: -0.00000028989538, z: 0.10452021, w: 0.9945228}
   m_LocalPosition: {x: -0.060323562, y: -0.000000009536743, z: -9.094947e-15}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 481354}
   - {fileID: 447946}
@@ -977,6 +1011,7 @@ Transform:
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0.00002254486}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 426716}
   m_RootOrder: 3
@@ -992,9 +1027,12 @@ SkinnedMeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -1006,6 +1044,7 @@ SkinnedMeshRenderer:
   m_ProbeAnchor: {fileID: 0}
   m_LightProbeVolumeOverride: {fileID: 0}
   m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
   m_PreserveUVs: 0
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
@@ -1065,6 +1104,7 @@ GameObject:
   - component: {fileID: 426716}
   - component: {fileID: 9554174}
   - component: {fileID: 20532024}
+  - component: {fileID: 6500001}
   m_Layer: 0
   m_Name: Rabbit_PBR
   m_TagString: Untagged
@@ -1072,6 +1112,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &6500001
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180780}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 0.55, y: 0.4, z: 0.55}
+  m_Center: {x: 0, y: 0.18, z: 0}
 --- !u!4 &426716
 Transform:
   m_ObjectHideFlags: 0
@@ -1082,6 +1135,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 417208}
   - {fileID: 458760}
@@ -1093,7 +1147,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &9554174
 Animator:
-  serializedVersion: 3
+  serializedVersion: 4
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1106,6 +1160,7 @@ Animator:
   m_UpdateMode: 0
   m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
   m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
@@ -1168,6 +1223,7 @@ Transform:
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0.00002254486}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 426716}
   m_RootOrder: 1
@@ -1183,9 +1239,12 @@ SkinnedMeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -1198,6 +1257,7 @@ SkinnedMeshRenderer:
   m_ProbeAnchor: {fileID: 0}
   m_LightProbeVolumeOverride: {fileID: 0}
   m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
   m_PreserveUVs: 0
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
@@ -1272,6 +1332,7 @@ Transform:
   m_LocalRotation: {x: -0.000000014748529, y: -0.000000007748334, z: 0.81188834, w: 0.5838128}
   m_LocalPosition: {x: -0.08939605, y: -0.0000000047683715, z: 0}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 473628}
   m_Father: {fileID: 416706}
@@ -1303,6 +1364,7 @@ Transform:
   m_LocalRotation: {x: -0.5, y: 0.5, z: 0.4999993, w: 0.5000007}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 416706}
   - {fileID: 419544}
@@ -1336,6 +1398,7 @@ Transform:
   m_LocalRotation: {x: 0.70531094, y: -0.050363556, z: 0.70527065, w: -0.050925188}
   m_LocalPosition: {x: -0.08382285, y: -0.012889766, z: -0.0034565134}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 457496}
   m_Father: {fileID: 418454}
