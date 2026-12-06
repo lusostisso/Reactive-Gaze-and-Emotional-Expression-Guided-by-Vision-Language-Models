@@ -127,6 +127,9 @@ public class VLMController : AttentionController
     [Tooltip("Ângulo máximo, a partir da frente do corpo, em que ela ainda olha o alvo. 90 = linha do corpo. Não passe do alcance do FaceController (pescoço + olhos).")]
     [Range(90f, 180f)]
     public float maxGazeAngle = 97f;
+    [Tooltip("Depois de uma resposta 'olhar para frente' (sem alvo), espera esse tempo antes de capturar o próximo frame. Dá tempo da cabeça voltar, e a próxima decisão é tomada de frente. 0 captura logo em seguida.")]
+    [Min(0f)]
+    public float forwardSettleSeconds = 1.5f;
 
     [Header("Fixation time")]
     [Tooltip("Duração sorteada a cada alvo e informada ao FaceController (decide quando mover a cabeça). O foco em si só muda quando chega a próxima resposta. Vale ao reativar o componente.")]
@@ -187,11 +190,13 @@ public class VLMController : AttentionController
     private Ray debugRay;
     private float debugRayDistance;
     private Vector3 debugHitPoint;
+    private double nextCaptureAt;
 
     private void OnEnable()
     {
         try
         {
+            nextCaptureAt = 0;
             if (visionStreamer == null) visionStreamer = GetComponent<VisionStreamer>();
             if (visionStreamer == null || visionStreamer.visionCamera == null)
                 throw new InvalidOperationException("Atribua o VisionStreamer e a câmera de captura.");
@@ -326,7 +331,7 @@ public class VLMController : AttentionController
 
         if (state == CycleState.Recentering) UpdateRestFocus(subscribedStreamer.visionCamera);
 
-        if (requestId == 0 && subscribedStreamer.IsReady && !subscribedStreamer.IsBusy)
+        if (requestId == 0 && subscribedStreamer.IsReady && !subscribedStreamer.IsBusy && Time.timeAsDouble >= nextCaptureAt)
         {
             if (subscribedStreamer.TryCaptureAndSend())
             {
@@ -347,6 +352,8 @@ public class VLMController : AttentionController
         {
             // O foco só muda quando a próxima resposta chega: para o alvo escolhido ou para frente.
             BeginFixation(selection);
+            if (state != CycleState.Fixating)
+                nextCaptureAt = Time.timeAsDouble + SafeDuration(forwardSettleSeconds, 1.5f);
             if (drawDebug)
                 Debug.Log($"[VLMController] Resposta {result.RequestId} aplicada: ponto={selection.Point}, emoção={selection.Emotion}.", this);
         }
