@@ -78,3 +78,7 @@ crashlytics-build.properties
 /[Aa]ssets/[Ee]nvironment/[Ss]cenes
 /[Aa]ssets/TextMesh*
 /[Aa]ssets/_[Tt]errain*
+
+# Modelo da estátua (.obj com mais de 100 MB, acima do limite do GitHub): distribuído fora do Git
+/[Aa]ssets/estatua/
+/[Aa]ssets/estatua.meta
